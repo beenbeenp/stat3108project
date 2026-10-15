@@ -1,0 +1,17 @@
+model,epoch,validation_accuracy
+Complete only,1,0.5538888888888889
+Complete only,2,0.5783333333333334
+Complete only,3,0.5988888888888889
+Complete only,4,0.6330555555555556
+Complete only,5,0.6622222222222223
+Complete only,6,0.6658333333333334
+Complete only,7,0.6677777777777778
+Complete only,8,0.6883333333333334
+Mixed prefixes,1,0.5461111111111111
+Mixed prefixes,2,0.6127777777777778
+Mixed prefixes,3,0.6252777777777778
+Mixed prefixes,4,0.6675
+Mixed prefixes,5,0.6822222222222222
+Mixed prefixes,6,0.6852777777777778
+Mixed prefixes,7,0.6847222222222222
+Mixed prefixes,8,0.7025
