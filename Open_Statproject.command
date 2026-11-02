@@ -4,15 +4,18 @@ set -euo pipefail
 trap 'printf "\nSetup or execution stopped. See the error above.\n" >&2' ERR
 
 source_dir="$(cd "$(dirname "$0")" && pwd)"
-archive="$source_dir/statproject.zip"
+source_project="$source_dir/statproject"
 desktop="$HOME/Desktop"
 project="$desktop/statproject"
-if [[ ! -f "$archive" ]]; then
-    printf 'Extract the setup folder, then run this launcher from the folder containing statproject.zip.\n' >&2
+if [[ ! -f "$source_project/main.py" ]]; then
+    printf 'Extract the repository, then run this launcher from the folder containing statproject/.\n' >&2
     exit 1
 fi
-mkdir -p "$desktop"
-unzip -nq "$archive" -d "$desktop"
+mkdir -p "$project"
+if [[ ! "$source_project" -ef "$project" ]]; then
+    cd "$source_project"
+    rsync -rR --ignore-existing --exclude='.DS_Store' main.py quickdraw_cache results/seed_17 "$project/"
+fi
 cd "$project"
 printf 'Project folder: %s\n' "$project"
 if ! open -b com.microsoft.VSCode "$project"; then
@@ -25,7 +28,7 @@ elif [[ -f results/seed_17/demo.html ]]; then
 fi
 
 # Keep any existing edited project intact and avoid starting different code automatically.
-if ! unzip -p "$archive" statproject/main.py | cmp -s - "$project/main.py"; then
+if ! cmp -s "$source_project/main.py" "$project/main.py"; then
     printf 'Your main.py differs from the packaged copy. You can run your version from the project folder.\n'
     exit 0
 fi

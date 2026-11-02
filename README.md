@@ -24,3 +24,7 @@ Open the [seed-17 replay](statproject/results/seed_17/demo.html) in a browser fr
 
 - **Drawing 02 (airplane).** The mixed-stage model recognizes the airplane on the first stroke and keeps that prediction through all four. The model trained on complete sketches guesses car, then rabbit, then airplane on stroke three.
 - **Drawing 04 (dog).** Both models correctly guess dog on the first stroke. Both switch to rabbit on the second and finish with airplane on the sixth. Here, seeing more of the drawing overturns a correct early guess.
+
+## Run on macOS
+
+Download and extract the repository (or clone it), then double-click `Open_Statproject.command` next to the `statproject/` folder. The launcher copies missing project files into `~/Desktop/statproject` and uses Python 3.10 or later to set up the training environment.
