@@ -38,6 +38,28 @@ The left panel shows accuracy across 900 test sketches. At the halfway point, th
 
 A one-stroke drawing is already complete at the first checkpoint. Among the 734 test drawings with at least four strokes in the seed-17 run, the mixed-stage model recognized 512 at halfway. The complete-only model recognized 480, a difference of 4.4 percentage points. [Per-drawing predictions](statproject/results/seed_17/predictions.csv)
 
+### Repeat the comparison across training seeds
+
+The primary comparison is the difference in accuracy at 50% of strokes (mixed-prefix minus complete-only). The same difference at 100% measures the effect on finished drawings. Seeds 17, 23, 29, 31, and 37 vary the training randomness while reusing the same 900 test drawings. Variation across runs describes sensitivity to training randomness on this split.
+
+<details>
+<summary>Reproduce the five runs and the figure</summary>
+
+From the repository root, use one Python environment for all five runs. A fresh working directory keeps the bundled demo weights available.
+
+```sh
+work=$(mktemp -d)
+cp -R statproject/main.py statproject/quickdraw_cache "$work/"
+for seed in 17 23 29 31 37; do
+    python "$work/main.py" --seed "$seed" || break
+done
+python statproject/compare_seeds.py "$work/results" "$work/comparison"
+```
+
+The comparison checks the split manifest and run settings, then pairs both predictions by drawing ID at each stage. The output includes the two guesses per drawing, counts and accuracy differences by seed, software versions, and the figure.
+
+</details>
+
 ## Two sketches to try
 
 <img src="docs/images/airplane-replay.png" alt="Replay of drawing 02 at two of four strokes. The complete-only CNN predicts rabbit, the mixed-prefix CNN predicts airplane, and the drawing prompt is airplane." width="640">
