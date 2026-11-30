@@ -1,0 +1,36 @@
+{
+  "classes": [
+    "cat",
+    "dog",
+    "rabbit",
+    "car",
+    "bicycle",
+    "airplane"
+  ],
+  "per_class": 1000,
+  "epochs": 8,
+  "batch": 96,
+  "split_seed": 2026,
+  "percent": [
+    25,
+    50,
+    75,
+    100
+  ],
+  "device": "cpu",
+  "python": "3.12.13",
+  "torch": "2.15.0",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1",
+  "Pillow": "13.0.0",
+  "matplotlib": "3.11.2",
+  "data": "Google Quick, Draw! simplified NDJSON, CC BY 4.0; first valid unique records per class",
+  "training_seeds": [
+    17,
+    23,
+    29,
+    31,
+    37
+  ],
+  "split_manifest_sha256": "ac21daaf78a6cbe87390e57e47a825d1198ac982afe957605c3fa323978b2d01"
+}

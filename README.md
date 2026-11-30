@@ -38,9 +38,13 @@ The left panel shows accuracy across 900 test sketches. At the halfway point, th
 
 A one-stroke drawing is already complete at the first checkpoint. Among the 734 test drawings with at least four strokes in the seed-17 run, the mixed-stage model recognized 512 at halfway. The complete-only model recognized 480, a difference of 4.4 percentage points. [Per-drawing predictions](statproject/results/seed_17/predictions.csv)
 
-### Repeat the comparison across training seeds
+### How the result changes across training seeds
 
 The primary comparison is the difference in accuracy at 50% of strokes (mixed-prefix minus complete-only). The same difference at 100% measures the effect on finished drawings. Seeds 17, 23, 29, 31, and 37 vary the training randomness while reusing the same 900 test drawings. Variation across runs describes sensitivity to training randomness on this split.
+
+![Five paired runs. Mixed-prefix training gains 3.1 to 5.2 percentage points at halfway and loses 0.2 to 4.2 points at completion.](statproject/results/seed_comparison/accuracy.png)
+
+At halfway, mixed-prefix training recognized **28 to 47 more drawings out of 900** in each run (mean gain **4.6 percentage points**). On completed sketches it recognized **2 to 38 fewer** (mean difference **−2.7 points**). All five pairs were trained afresh in one Mac CPU environment. The seed-17 replay uses the bundled reference weights from the original environment. [Counts by seed](statproject/results/seed_comparison/accuracy.csv) · [Paired guesses by drawing](statproject/results/seed_comparison/paired_predictions.csv) · [Run settings](statproject/results/seed_comparison/settings.json)
 
 <details>
 <summary>Reproduce the five runs and the figure</summary>
