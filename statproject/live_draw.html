@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draw a sketch · Early sketch recognition</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f3ee; color: #203744; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 990px; margin: 0 auto; padding: clamp(20px, 5vw, 58px) 22px; }
+  h1 { margin: 0; font: 500 clamp(42px, 7vw, 72px)/1.05 Baskerville, Georgia, serif; }
+  header p { max-width: 630px; margin: 12px 0 26px; }
+  .workspace { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(220px, 1fr); gap: clamp(20px, 4vw, 48px); }
+  .pad { background: white; border: 1px solid #b9c3c2; border-radius: 10px; overflow: hidden; }
+  canvas { width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair;
+    background: radial-gradient(circle, #d4d8d4 1px, transparent 1px) 8px 8px / 20px 20px; }
+  .tools { border-top: 1px solid #d6ddda; display: flex; gap: 8px; align-items: center; padding: 12px; }
+  #count { margin-right: auto; font-variant-numeric: tabular-nums; }
+  button { font: inherit; color: inherit; border: 1px solid #879a9c; border-radius: 5px; background: white; padding: 5px 12px; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  h2 { font-size: 1.25rem; margin: 0 0 12px; }
+  .model { padding: 14px 0 20px; border-top: 2px solid var(--ink); }
+  .complete { --ink: #436486; } .mixed { --ink: #ae542e; }
+  .model h3 { font-size: 1rem; font-weight: 500; margin: 0; }
+  .result { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 4px 0 8px; }
+  .guess { font-family: Baskerville, Georgia, serif; font-size: 2.15rem; }
+  .score { font-variant-numeric: tabular-nums; color: #45575a; }
+  .track { height: 5px; background: #dce1de; } .fill { height: 100%; width: 0; background: var(--ink); }
+  #status { font-size: .92rem; color: #405451; margin: 0; }
+  @media (max-width: 620px) {
+    .workspace { grid-template-columns: 1fr; }
+    .models { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .result { flex-wrap: wrap; gap: 2px 8px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Draw a sketch</h1>
+    <p>Try a cat, dog, rabbit, car, bicycle, or airplane. Lift your mouse, finger, or pen after each stroke to see what the two models recognize.</p>
+  </header>
+  <div class="workspace">
+    <section class="pad" aria-label="Drawing pad">
+      <canvas width="512" height="512" aria-label="Freehand drawing area">Your browser needs canvas support to run the drawing demo.</canvas>
+      <div class="tools">
+        <span id="count">0 strokes</span>
+        <button id="undo" disabled>Undo stroke</button>
+        <button id="clear" disabled>Clear</button>
+      </div>
+    </section>
+    <section aria-label="Predictions" aria-live="polite">
+      <h2>Model predictions</h2>
+      <div class="models">
+        <div class="model complete" data-model="Complete only">
+          <h3>Complete-only CNN</h3>
+          <div class="result"><span class="guess">—</span><span class="score"></span></div>
+          <div class="track" aria-hidden="true"><div class="fill"></div></div>
+        </div>
+        <div class="model mixed" data-model="Mixed prefixes">
+          <h3>Mixed-prefix CNN</h3>
+          <div class="result"><span class="guess">—</span><span class="score"></span></div>
+          <div class="track" aria-hidden="true"><div class="fill"></div></div>
+        </div>
+      </div>
+      <p id="status">Draw your first stroke.</p>
+    </section>
+  </div>
+</main>
+<script>
+const canvas = document.querySelector("canvas");
+const ctx = canvas.getContext("2d");
+const undo = document.querySelector("#undo");
+const clear = document.querySelector("#clear");
+const statusLine = document.querySelector("#status");
+const strokes = [];
+let active = null;
+let pointer = null;
+let revision = 0;
+
+function paint(stroke) {
+  const [xs, ys] = stroke;
+  ctx.beginPath();
+  if (xs.length === 1) {
+    ctx.arc(xs[0], ys[0], 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    return;
+  }
+  ctx.moveTo(xs[0], ys[0]);
+  for (let i = 1; i < xs.length; i++) ctx.lineTo(xs[i], ys[i]);
+  ctx.stroke();
+}
+
+function redraw() {
+  ctx.clearRect(0, 0, 512, 512);
+  ctx.fillStyle = ctx.strokeStyle = "#203744";
+  ctx.lineWidth = 5;
+  ctx.lineJoin = ctx.lineCap = "round";
+  strokes.forEach(paint);
+  if (active) paint(active);
+}
+
+function addPoint(event) {
+  const box = canvas.getBoundingClientRect();
+  const bound = value => Math.max(0, Math.min(511, Math.round(value * 511)));
+  const x = bound((event.clientX - box.left) / box.width);
+  const y = bound((event.clientY - box.top) / box.height);
+  const [xs, ys] = active;
+  if (x !== xs[xs.length - 1] || y !== ys[ys.length - 1]) {
+    xs.push(x);
+    ys.push(y);
+  }
+}
+
+function showGuesses(guesses) {
+  for (const card of document.querySelectorAll("[data-model]")) {
+    const result = guesses && guesses[card.dataset.model];
+    const score = result ? (100 * result.score).toFixed(1) + "%" : "";
+    card.querySelector(".guess").textContent = result ? result.label : "—";
+    card.querySelector(".score").textContent = score;
+    card.querySelector(".fill").style.width = score || "0%";
+  }
+}
+
+async function update() {
+  const request = ++revision;
+  const n = strokes.length;
+  undo.disabled = clear.disabled = n === 0;
+  document.querySelector("#count").textContent = n + (n === 1 ? " stroke" : " strokes");
+  showGuesses(null);
+  if (!n) {
+    statusLine.textContent = "Draw your first stroke.";
+    return;
+  }
+  statusLine.textContent = "Reading your drawing…";
+  try {
+    const response = await fetch("/predict", {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(strokes)
+    });
+    if (!response.ok) throw new Error(response.status);
+    const guesses = await response.json();
+    if (request !== revision) return;
+    showGuesses(guesses);
+    statusLine.textContent = "Scores are model estimates across the six drawing categories.";
+  } catch (error) {
+    if (request !== revision) return;
+    statusLine.textContent = ["400", "413"].includes(error.message)
+      ? "The sketch is too long. Undo a stroke or clear the pad."
+      : "Could not reach the models. Check that the local demo is running.";
+  }
+}
+
+canvas.onpointerdown = event => {
+  if (pointer !== null || event.button !== 0) return;
+  pointer = event.pointerId;
+  canvas.setPointerCapture(pointer);
+  active = [[], []];
+  addPoint(event);
+  redraw();
+};
+canvas.onpointermove = event => {
+  if (event.pointerId !== pointer) return;
+  addPoint(event);
+  redraw();
+};
+canvas.onpointerup = event => {
+  if (event.pointerId !== pointer) return;
+  addPoint(event);
+  strokes.push(active);
+  active = pointer = null;
+  redraw();
+  update();
+};
+canvas.onlostpointercapture = () => {
+  if (pointer !== null) {
+    active = pointer = null;
+    redraw();
+  }
+};
+undo.onclick = () => { strokes.pop(); redraw(); update(); };
+clear.onclick = () => { strokes.length = 0; redraw(); update(); };
+</script>
+</body>
+</html>

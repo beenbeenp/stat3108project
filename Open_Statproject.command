@@ -14,23 +14,24 @@ fi
 mkdir -p "$project"
 if [[ ! "$source_project" -ef "$project" ]]; then
     cd "$source_project"
-    rsync -rR --ignore-existing --exclude='.DS_Store' main.py quickdraw_cache results/seed_17 "$project/"
+    rsync -rR --ignore-existing --exclude='.DS_Store' main.py live_draw.py live_draw.html quickdraw_cache results/seed_17 "$project/"
 fi
 cd "$project"
 printf 'Project folder: %s\n' "$project"
-if ! open -b com.microsoft.VSCode "$project"; then
-    printf 'Could not open VS Code. To open the project manually, choose File > Open Folder in VS Code and select %s.\n' "$project"
-fi
-if [[ -f results/seed_23/demo.html ]]; then
-    open "$project/results/seed_23/demo.html" || true
-elif [[ -f results/seed_17/demo.html ]]; then
-    open "$project/results/seed_17/demo.html" || true
-fi
-
-# Keep any existing edited project intact and avoid starting different code automatically.
-if ! cmp -s "$source_project/main.py" "$project/main.py"; then
-    printf 'Your main.py differs from the packaged copy. You can run your version from the project folder.\n'
-    exit 0
+if [[ "${1:-}" != --draw ]]; then
+    if ! open -b com.microsoft.VSCode "$project"; then
+        printf 'Could not open VS Code. To open the project manually, choose File > Open Folder in VS Code and select %s.\n' "$project"
+    fi
+    if [[ -f results/seed_23/demo.html ]]; then
+        open "$project/results/seed_23/demo.html" || true
+    elif [[ -f results/seed_17/demo.html ]]; then
+        open "$project/results/seed_17/demo.html" || true
+    fi
+    # Preserve edits in the installed training project.
+    if ! cmp -s "$source_project/main.py" "$project/main.py"; then
+        printf 'Your main.py differs from the packaged copy. You can run your version from the project folder.\n'
+        exit 0
+    fi
 fi
 
 if [[ ! -x .venv/bin/python ]]; then
@@ -51,6 +52,9 @@ fi
 python_bin="$project/.venv/bin/python"
 if ! "$python_bin" -c 'import torch, numpy, pandas, matplotlib, PIL' 2>/dev/null; then
     "$python_bin" -m pip install torch numpy pandas matplotlib pillow
+fi
+if [[ "${1:-}" == --draw ]]; then
+    exec "$python_bin" "$source_project/live_draw.py"
 fi
 # Leave the supplied seed-17 reference untouched. Reuse a completed local run.
 if [[ ! -e results/seed_23 ]]; then
