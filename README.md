@@ -8,7 +8,9 @@ Can a classifier recognize an unfinished sketch more accurately if it sees parti
 
 ## Starting point
 
-In *Sketch-R2CNN*, Li et al. combine a stroke-sequence model with a CNN. Table 3 tests how accurately the models recognize a sketch after its first 25%, 50%, or 75% of strokes. [Original paper, Table 3](https://hongbofu.people.ust.hk/doc/Sketch_R2CNN_preprint.pdf#page=6)
+Figure 1 of *Sketch-R2CNN* shows how Li et al. use drawing order. An RNN learns a feature vector for each point along the pen's path. A differentiable rasterizer draws those features onto a grid that a CNN can classify. [Model diagram, Figure 1](https://hongbofu.people.ust.hk/doc/Sketch_R2CNN_preprint.pdf#page=3)
+
+Table 3 tests how accurately the models recognize a sketch after its first 25%, 50%, or 75% of strokes. At 50% on QuickDraw, ResNet50 scores 47.5% and Sketch-R2CNN with the same backbone scores 48.4%. We borrow the stroke checkpoints for a six-category experiment. Our comparison keeps the CNN architecture fixed and changes which stages it sees during training. The difference in category counts (345 versus six) limits comparisons of absolute accuracy. [Partial sketch results, Table 3](https://hongbofu.people.ust.hk/doc/Sketch_R2CNN_preprint.pdf#page=6)
 
 ## Our experiment
 
@@ -17,6 +19,8 @@ We use the same small CNN architecture for two models trained on six Quick, Draw
 ![Seed-17 results across four drawing stages. The accuracy gap narrows as drawings approach completion. The second panel tracks correct predictions that persist for cat drawings.](statproject/results/seed_17/early_recognition.png)
 
 The left panel shows accuracy across 900 test sketches. At the halfway point, the model trained on mixed stages reached 71.6%, compared with 66.2% for the model trained on complete sketches. At completion, they scored 77.0% and 76.9%, respectively. The right panel follows 150 cat drawings and counts a prediction as correct only if it stays correct at every later checkpoint. [Results by drawing stage](statproject/results/seed_17/metrics.csv)
+
+A one-stroke drawing is already complete at the first checkpoint. Among the 734 test drawings with at least four strokes in the seed-17 run, the mixed-stage model recognized 512 at halfway. The complete-only model recognized 480, a difference of 4.4 percentage points. [Per-drawing predictions](statproject/results/seed_17/predictions.csv)
 
 ## Two sketches to try
 
