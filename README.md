@@ -12,19 +12,21 @@ Draw a cat, dog, rabbit, car, bicycle, or airplane. Each time you lift the pen, 
 
 ## What the original paper tested
 
-Li et al. ask what drawing order adds to the final shape in *Sketch-R2CNN*. A bitmap can show two crossing lines even after their order has been lost. The authors keep each pen movement and stroke boundary. A two-layer bidirectional LSTM learns a feature vector for each observed point. A neural line rasterizer interpolates those vectors along each segment to form feature maps for the CNN. Because this step is differentiable, the classification error also trains the point encoder. [Architecture and rasterization, Figures 1–2](https://hongbofu.people.ust.hk/doc/Sketch_R2CNN_preprint.pdf#page=3)
+Li et al. ask whether the path of the pen helps identify a sketch. Two people can produce the same crossing lines in opposite orders. Sketch-R2CNN gives a two-layer bidirectional LSTM the point-to-point movements and pen states. A differentiable rasterizer paints the learned point features along the visible lines, producing eight channels for the CNN. The classification error can then train the point encoder to emphasize marks that help distinguish categories. [Architecture and rasterization, Figures 1–2 and §3](https://hongbofu.people.ust.hk/doc/Sketch_R2CNN_preprint.pdf#page=3)
 
-**Chosen result.** Table 3 reports top-1 accuracy when the first 25%, 50%, or 75% of strokes are visible in drawing order. The following rows use the same ResNet50 backbone on QuickDraw. [Original Table 3](https://hongbofu.people.ust.hk/doc/Sketch_R2CNN_preprint.pdf#page=6)
+**When does the architecture help?** The authors evaluated about 862,000 QuickDraw test sketches across 345 categories. Table 3 measures top-1 accuracy after the first 25%, 50%, and 75% of strokes in drawing order, with at least one stroke visible. Table 2 supplies the completed-sketch scores for the same ResNet50 comparison. [Evaluation protocol, §4.1](https://hongbofu.people.ust.hk/doc/Sketch_R2CNN_preprint.pdf#page=5) · [Tables 2–3](https://hongbofu.people.ust.hk/doc/Sketch_R2CNN_preprint.pdf#page=6)
 
-| Model | First 25% | First 50% | First 75% |
-| --- | ---: | ---: | ---: |
-| ResNet50 | 25.1% | 47.5% | 71.1% |
-| Sketch-R2CNN with ResNet50 | 24.8% | 48.4% | 73.1% |
-| Difference (percentage points) | −0.3 | +0.9 | +2.0 |
+| QuickDraw model | First 25% | First 50% | First 75% | Complete |
+| --- | ---: | ---: | ---: | ---: |
+| ResNet50 | 25.1% | 47.5% | 71.1% | 82.5% |
+| Sketch-R2CNN with ResNet50 | 24.8% | 48.4% | 73.1% | 84.8% |
+| Sketch-R2CNN gain (percentage points) | −0.3 | +0.9 | +2.0 | +2.3 |
 
-For this pair, the sequence-aware model's largest gain comes at 75%. At the earliest checkpoint the plain CNN scores slightly higher. QuickDraw sketches have a median of four strokes, so a quarter of a drawing can be a single ambiguous mark. [Stroke counts, Table 1](https://hongbofu.people.ust.hk/doc/Sketch_R2CNN_preprint.pdf#page=5)
+On QuickDraw the models are nearly tied at the first checkpoint and the advantage grows as more strokes appear. A quarter of a sketch can be a single mark (median four strokes). On TU-Berlin, the same model pair already favors Sketch-R2CNN at 25% (42.5% versus 40.1%). How early the sequence helps depends on the benchmark. Table 3 gives no uncertainty intervals for the small early gaps. [Stroke counts, Table 1](https://hongbofu.people.ust.hk/doc/Sketch_R2CNN_preprint.pdf#page=5) · [Partial-sketch scores, Table 3](https://hongbofu.people.ust.hk/doc/Sketch_R2CNN_preprint.pdf#page=6)
 
-**How our test relates.** We reuse those three checkpoints and add the completed drawing. Our question is whether exposure to unfinished drawings during training helps a small CNN recognize them sooner. Both models receive ordinary raster images. Stroke order determines which marks are visible at a checkpoint. The six-category task and smaller test set support a comparison of trends across stages. The paper's 345-category accuracy measures a different task.
+**What evidence points to drawing order?** Table 6 keeps the finished outline visually identical and shuffles the short line segments between consecutive points. Retraining with that perturbation lowers ResNet50-based Sketch-R2CNN accuracy from 84.8% to 83.2%. Omitting the pen-state input alone gives 84.6%. The larger loss after shuffling supports a role for sequence information on finished sketches. Shuffling disrupts both order within a stroke and order across strokes, so the experiment leaves their individual contributions unresolved. [Ablation procedure and Table 6, §4.3](https://hongbofu.people.ust.hk/doc/Sketch_R2CNN_preprint.pdf#page=8)
+
+**What we reproduce and what we change.** We reuse the paper’s stroke-prefix evaluation on six categories. Both of our CNNs see the same 32 × 32 bitmap at test time. Drawing order controls which marks are visible, and the bitmap discards their order once they are drawn. Our experiment changes which stages the CNN sees during training. Across five seeds that change helps at halfway (+4.6 percentage points on average) and costs accuracy at completion (−2.7 points). The paper’s +0.9 and +2.3 points at the same checkpoints measure the effect of changing the architecture. These comparisons answer complementary questions about early recognition. [Our paired results](statproject/results/seed_comparison/accuracy.csv) · [Paper, Tables 2–3](https://hongbofu.people.ust.hk/doc/Sketch_R2CNN_preprint.pdf#page=6)
 
 Lei Li, Changqing Zou, Youyi Zheng, Qingkun Su, Hongbo Fu, and Chiew-Lan Tai (2021). *Sketch-R2CNN: An RNN-Rasterization-CNN Architecture for Vector Sketch Recognition*. IEEE Transactions on Visualization and Computer Graphics, 27(9), 3745–3754. [Published article](https://doi.org/10.1109/TVCG.2020.2987626)
 
@@ -37,6 +39,8 @@ We split 6,000 drawings by ID before making partial images, keeping all stages o
 The left panel shows accuracy across 900 test sketches. At the halfway point, the model trained on mixed stages reached 71.6%, compared with 66.2% for the model trained on complete sketches. At completion, they scored 77.0% and 76.9%, respectively. The right panel follows 150 cat drawings and counts a prediction as correct only if it stays correct at every later checkpoint. [Results by drawing stage](statproject/results/seed_17/metrics.csv)
 
 A one-stroke drawing is already complete at the first checkpoint. Among the 734 test drawings with at least four strokes in the seed-17 run, the mixed-stage model recognized 512 at halfway. The complete-only model recognized 480, a difference of 4.4 percentage points. [Per-drawing predictions](statproject/results/seed_17/predictions.csv)
+
+**What counts as halfway?** Our code rounds half the stroke count up to a whole stroke. Across the 900 test drawings, the median fraction of total line length already visible at that checkpoint was **73.9%**. For each drawing we summed distances between consecutive points within each visible stroke and divided by the same sum for the complete sketch. A follow-up would score the same saved models at exactly 50% of line length, cutting the crossing segment at the boundary. That comparison would show whether the early gain persists when both models see exactly half the pen-down distance. [Prefix calculation](statproject/main.py) · [Test IDs](statproject/results/seed_17/split_manifest.csv) · [Stroke coordinates](statproject/quickdraw_cache)
 
 ### How the result changes across training seeds
 
