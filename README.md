@@ -20,7 +20,40 @@ The mixed-stage model got **100 fewer drawings right** when we stopped it at hal
 
 ## What changed during training?
 
-We used 1,000 Quick, Draw! sketches each of cats, dogs, rabbits, cars, bicycles and airplanes. We split the 6,000 original drawings into 4,200 for training, 900 for validation and 900 for testing before making the partial images. Both models started from the same weights and saw the same drawing IDs in the same order for eight epochs. One always saw the finished picture. For the other, each visit had an equal chance of showing the first 25%, 50%, 75% or 100% of the strokes. Both learned from 32 × 32 images. [Training code](statproject/main.py) · [Split by drawing ID](statproject/results/seed_17/split_manifest.csv)
+Follow one training bicycle through four epochs. **A** sees the finished bicycle on every visit. **B** draws one of four stages independently for this drawing on each visit. Replaying the seed-17 sampler gives 75%, 100%, 25%, then 50% for this example. Even when B sees only the first wheel, its target is still *bicycle*.
+
+![The first four training visits for one bicycle. Model A receives all four strokes each time. Model B receives three, four, one and two strokes. Each model updates its own weights against the bicycle label.](docs/images/training-views.svg)
+
+We took 1,000 sketches from each of six categories and split by drawing ID before rendering any partial images. A and B start with identical weights and see the same IDs in the same batches. Each model then learns its own weights. After each epoch we score all four stages on the validation set and save the best epoch for each model. [Training code](statproject/main.py) · [Drawing split](statproject/results/seed_17/split_manifest.csv)
+
+### Follow the two wheels through the CNN
+
+Back to the **held-out** bicycle at the top of the page. Give both saved models the identical two-stroke image. A assigns **54.3% to dog** and 17.3% to bicycle. B assigns **87.1% to bicycle** and 7.0% to dog. The middle columns show the activations computed during those two forward passes. Each square averages the channels after a pooling layer. Each bar in the dense layer is one hidden unit.
+
+![Two forward passes on the same two wheels, showing the input, both pooled feature maps, 64 dense activations and all six class probabilities. The complete-only model chooses dog and the mixed-prefix model chooses bicycle.](docs/images/cnn-forward-pass.svg)
+
+<details>
+<summary>Layer dimensions, parameter counts and update rule</summary>
+
+Each prefix is centered and scaled using only its visible strokes. Pixel intensities are divided by 255. The dimensions below describe a single example in channels × height × width order.
+
+| Layer | Output | Trainable parameters |
+| --- | --- | ---: |
+| Grayscale input | 1 × 32 × 32 | 0 |
+| 3 × 3 convolution, 1 → 16 channels, then ReLU | 16 × 32 × 32 | 160 |
+| 2 × 2 max pooling | 16 × 16 × 16 | 0 |
+| 3 × 3 convolution, 16 → 32 channels, then ReLU | 32 × 16 × 16 | 4,640 |
+| 2 × 2 max pooling | 32 × 8 × 8 | 0 |
+| Flatten | 2,048 | 0 |
+| Fully connected, then ReLU | 64 | 131,136 |
+| Fully connected classifier | 6 logits | 390 |
+| **Total per model** | | **136,326** |
+
+Both convolutions use stride 1 and one pixel of padding. Pooling uses stride 2. During training, cross-entropy compares the six logits with the original category. Adam updates the model at a learning rate of 0.001 for 8 epochs, with batches of up to 96 drawings. At inference, the highest logit gives the prediction. The figure applies softmax to display all six scores as percentages. [CNN and training loop](statproject/main.py)
+
+To regenerate both figures from the repository root, run `python statproject/draw_training_figures.py` in the project environment. The first figure replays batch order and stage selection for training ID `6412254817812480`. The second uses the bundled seed-17 weights and test ID `6345539878649856`. [Figure source](statproject/draw_training_figures.py) · [Saved checkpoints](statproject/results/seed_17)
+
+</details>
 
 **Did the result depend on the training run?** In a separate set of five paired runs on the same 900 drawings, mixed training got **28 to 47 more right at half the strokes** and **2 to 38 fewer right at completion**. Practicing on unfinished drawings helped early in every run, but it cost some accuracy on finished drawings. Those five runs used the stroke-count cutoff. The table above uses the original seed-17 weights bundled with the demo. [Five-run figure](statproject/results/seed_comparison/accuracy.png) · [Counts by seed](statproject/results/seed_comparison/accuracy.csv)
 
