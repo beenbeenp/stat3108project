@@ -81,13 +81,29 @@ The most direct test of order is in Table 6. Shuffling tiny line segments keeps 
 
 </details>
 
+## How our numbers line up with the paper
+
+We cut every test drawing at the same stroke fractions as Table 3 of the paper. The shape reproduces: every model gets less accurate as strokes are removed, and the first strokes cost the most. The absolute numbers are not comparable. The paper sorts drawings into 345 categories (chance 0.3%) with a ResNet50 trained on 70,000 drawings per category. We sort six categories (chance 16.7%) with a 136,326-parameter CNN trained on 700 drawings per category.
+
+![Accuracy at the first 25%, 50% and 75% of strokes and on complete drawings. The paper's two ResNet50 models rise from about 25% to 83-85%. Our two six-class CNNs start higher, at 56% and 62%, and both finish at 77%.](results/paper_comparison/comparison.png)
+
+| QuickDraw test accuracy | Classes | First 25% | First 50% | First 75% | Complete |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Paper: ResNet50 | 345 | 25.1% | 47.5% | 71.1% | 82.5% |
+| Paper: Sketch-R2CNN (ResNet50) | 345 | 24.8% | 48.4% | 73.1% | 84.8% |
+| Ours: trained on finished drawings (A) | 6 | 56.4% | 66.2% | 74.9% | 76.9% |
+| Ours: trained on mixed stages (B) | 6 | 62.2% | 71.6% | 77.0% | 77.0% |
+
+Measured against each model's own complete-sketch accuracy, the paper's ResNet50 keeps 30% of it at the first 25% of strokes, model A keeps 73% and model B keeps 81%. Both ways of helping early recognition are small next to the effect of the cutoff itself. Sketch-R2CNN changes the architecture and adds 0.9 points at 50% of strokes. Mixed training changes the training images and adds 5.4 points for seed 17 on our easier task. Because the tasks differ, these two gains cannot be ranked against each other. Our numbers come from the bundled seed-17 run on 900 test drawings. [Comparison code](code/compare_paper.py) · [Table as CSV](results/paper_comparison/comparison.csv)
+
 ## Run the experiments
 
-With Python 3.10 or later, run these commands from the extracted repository. The halfway comparison uses the bundled weights and cached drawings. It writes the per-drawing predictions and bicycle figure to `results/halfway_seed_17/`. No GPU is needed.
+With Python 3.10 or later, run these commands from the extracted repository. The halfway comparison uses the bundled weights and cached drawings. It writes the per-drawing predictions and bicycle figure to `results/halfway_seed_17/`. The paper comparison writes its table and figure to `results/paper_comparison/`. No GPU is needed.
 
 ```sh
 python -m pip install -r requirements.txt
 python code/compare_halfway.py
+python code/compare_paper.py
 ```
 
 To open the drawing pad from the same environment, run `python code/live_draw.py`. On macOS, `Open_Statproject.command` also sets up a copy of the training project in `~/Desktop/statproject`.

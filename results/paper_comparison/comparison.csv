@@ -1,0 +1,5 @@
+model,classes,test_drawings,25%,50%,75%,100%,kept_at_25%,kept_at_50%,kept_at_75%,chance_%
+Paper: ResNet50,345,862500,25.1,47.5,71.1,82.5,0.304,0.576,0.862,0.3
+Paper: Sketch-R2CNN (ResNet50),345,862500,24.8,48.4,73.1,84.8,0.292,0.571,0.862,0.3
+Ours: trained on complete drawings,6,900,56.4,66.2,74.9,76.9,0.733,0.861,0.974,16.7
+Ours: trained on mixed stages,6,900,62.2,71.6,77.0,77.0,0.808,0.93,1.0,16.7
