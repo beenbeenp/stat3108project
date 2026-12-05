@@ -7,13 +7,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import torch
 
-from main import DEVICE, LABELS, MODEL_NAMES, ROOT, input_tensor, make_cnn, render
+from main import DEVICE, LABELS, MODEL_NAMES, RESULTS, ROOT, input_tensor, make_cnn, render
 
 
 def load_models():
     models = {}
     for name in MODEL_NAMES:
-        weights = ROOT / "results" / "seed_17" / (name.replace(" ", "_") + ".pt")
+        weights = RESULTS / "seed_17" / (name.replace(" ", "_") + ".pt")
         model = make_cnn()
         model.load_state_dict(torch.load(weights, map_location=DEVICE, weights_only=True))
         models[name] = model.eval()

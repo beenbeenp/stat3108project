@@ -1,0 +1,8 @@
+# Python 3.10 or later. CPU only; no GPU is needed.
+# The bundled seed-17 results were produced with torch 2.5.1, numpy 2.3.5,
+# pandas 2.2.3, Pillow 13.0.0 and matplotlib 3.10.8 (results/seed_17/settings.json).
+torch>=2.5
+numpy>=2.0
+pandas>=2.2
+Pillow>=10.0
+matplotlib>=3.8

@@ -7,7 +7,7 @@ import pandas as pd
 import torch
 
 from live_draw import load_models
-from main import BATCH, LABELS, PER_CLASS, ROOT, input_tensor, load_drawings, n_visible, render
+from main import BATCH, LABELS, PER_CLASS, RESULTS, input_tensor, load_drawings, n_visible, render
 from matplotlib import pyplot as plt
 
 
@@ -51,7 +51,7 @@ def halfway_views(strokes):
 
 @torch.inference_mode()
 def evaluate():
-    manifest = pd.read_csv(ROOT / "results/seed_17/split_manifest.csv", dtype={"id": str})
+    manifest = pd.read_csv(RESULTS / "seed_17/split_manifest.csv", dtype={"id": str})
     test = manifest.loc[manifest["split"] == "test", ["id", "label", "strokes"]].copy()
     drawings = {r["id"]: r for label in LABELS for r in load_drawings(label, PER_CLASS)}
     images, counts, fractions = [], [], []
@@ -107,7 +107,7 @@ def save_example(test, images, path):
 
 def main():
     test, images = evaluate()
-    out = ROOT / "results/halfway_seed_17"
+    out = RESULTS / "halfway_seed_17"
     out.mkdir(exist_ok=True)
     test.to_csv(out / "predictions.csv", index=False, float_format="%.8f")
     save_example(test, images, out / "bicycle.png")

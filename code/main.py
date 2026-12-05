@@ -1,10 +1,10 @@
 """When does a sketch become recognizable? | STAT UN3108
 
-Run python main.py in the VS Code terminal to train and evaluate both CNNs.
+From the repository root, run python code/main.py to train and evaluate both CNNs.
 To use a different training seed with the same data split, run
-    python main.py --seed 23
+    python code/main.py --seed 23
 To predict from the first two strokes using saved weights, run
-    python main.py --drawing 4831695691841536 --strokes 2
+    python code/main.py --drawing 4831695691841536 --strokes 2
 
 Both models can run on a CPU and require torch, numpy, pandas, matplotlib, and Pillow.
 The project uses the first 1,000 unique drawings per class from the Quick, Draw!
@@ -39,8 +39,11 @@ from PIL import Image, ImageDraw
 import torch
 from torch import nn
 
+# Repository layout: code/ (this file), data/quickdraw_cache/, results/
 ROOT = Path(__file__).resolve().parent
-CACHE = ROOT / "quickdraw_cache"
+REPO = ROOT.parent
+CACHE = REPO / "data" / "quickdraw_cache"
+RESULTS = REPO / "results"
 LABELS = ["cat", "dog", "rabbit", "car", "bicycle", "airplane"]
 PERCENT = np.array([25, 50, 75, 100])
 PER_CLASS, EPOCHS, BATCH = 1000, 8, 96
@@ -438,6 +441,12 @@ def run():
     )
     parser.add_argument("--drawing", help="Predict a held-out drawing ID using saved weights.")
     parser.add_argument(
+        "--results",
+        type=Path,
+        default=RESULTS,
+        help="Folder for the seed_* outputs (default: results/ in the repository).",
+    )
+    parser.add_argument(
         "--strokes", type=int, default=2, help="How many strokes to show for --drawing."
     )
     args = parser.parse_args()
@@ -447,8 +456,8 @@ def run():
     torch.set_num_threads(min(3, torch.get_num_threads()))
     torch.backends.cudnn.benchmark = False
     torch.backends.cudnn.deterministic = True
-    CACHE.mkdir(exist_ok=True)
-    out = ROOT / "results" / f"seed_{args.seed}"
+    CACHE.mkdir(parents=True, exist_ok=True)
+    out = args.results / f"seed_{args.seed}"
     print(f"Loading {len(LABELS)} classes · {PER_CLASS} drawings per class · {DEVICE}", flush=True)
     rows = [r for label in LABELS for r in load_drawings(label, PER_CLASS)]
     manifest = split_drawings(rows)
@@ -460,7 +469,7 @@ def run():
     print(pd.crosstab(manifest.label, manifest.split).to_string(), flush=True)
     views = torch.from_numpy(np.stack([four_views(r["strokes"]) for r in rows]))
     targets = torch.tensor([LABELS.index(r["label"]) for r in rows])
-    out.parent.mkdir(exist_ok=True)
+    out.parent.mkdir(parents=True, exist_ok=True)
     # Stage all files first, so a failed training run preserves the previous results.
     with TemporaryDirectory(dir=out.parent) as temp:
         staging = Path(temp)

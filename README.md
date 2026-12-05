@@ -2,7 +2,7 @@
 
 This bicycle took four strokes. At half the total line length, one wheel was still open and both of our models guessed **dog**. By the end of the second stroke, the two wheels were visible. The model that had practiced on unfinished drawings switched to **bicycle**. The one trained only on finished drawings stuck with **dog**. Both got the finished sketch right.
 
-![Three inputs from one test bicycle. At half the line length the second wheel is open. After two of four strokes both wheels are closed. The finished drawing adds the handlebars.](statproject/results/halfway_seed_17/bicycle.png)
+![Three inputs from one test bicycle. At half the line length the second wheel is open. After two of four strokes both wheels are closed. The finished drawing adds the handlebars.](results/halfway_seed_17/bicycle.png)
 
 That middle picture is what our original experiment called “halfway.” The artist had already drawn **76% of the total line length**. We picked this example because you can see exactly what changes between the two cuts. Then we checked how much the definition mattered across all 900 test drawings.
 
@@ -16,7 +16,7 @@ We took the same two saved CNNs (training seed 17) and showed each one three ver
 | Half the strokes | 596 / 900 (66.2%) | 644 / 900 (71.6%) | +48 |
 | Finished drawing | 692 / 900 (76.9%) | 693 / 900 (77.0%) | +1 |
 
-The mixed-stage model got **100 fewer drawings right** when we stopped it at half the line length instead of half the strokes. Its advantage over the other model survived that change. At half the line length, 97 drawings were right only with mixed training and 44 were right only with finished-drawing training. That gives the 53-drawing gain in the table. This length experiment uses one pair of trained models. [Predictions for all 900 drawings](statproject/results/halfway_seed_17/predictions.csv) · [Experiment code](statproject/compare_halfway.py)
+The mixed-stage model got **100 fewer drawings right** when we stopped it at half the line length instead of half the strokes. Its advantage over the other model survived that change. At half the line length, 97 drawings were right only with mixed training and 44 were right only with finished-drawing training. That gives the 53-drawing gain in the table. This length experiment uses one pair of trained models. [Predictions for all 900 drawings](results/halfway_seed_17/predictions.csv) · [Experiment code](code/compare_halfway.py)
 
 ## What changed during training?
 
@@ -24,7 +24,7 @@ Follow one training bicycle through four epochs. **A** sees the finished bicycle
 
 ![The first four training visits for one bicycle. Model A receives all four strokes each time. Model B receives three, four, one and two strokes. Each model updates its own weights against the bicycle label.](docs/images/training-views.svg)
 
-We took 1,000 sketches from each of six categories and split by drawing ID before rendering any partial images. A and B start with identical weights and see the same IDs in the same batches. Each model then learns its own weights. After each epoch we score all four stages on the validation set and save the best epoch for each model. [Training code](statproject/main.py) · [Drawing split](statproject/results/seed_17/split_manifest.csv)
+We took 1,000 sketches from each of six categories and split by drawing ID before rendering any partial images. A and B start with identical weights and see the same IDs in the same batches. Each model then learns its own weights. After each epoch we score all four stages on the validation set and save the best epoch for each model. [Training code](code/main.py) · [Drawing split](results/seed_17/split_manifest.csv)
 
 ### Follow the two wheels through the CNN
 
@@ -49,17 +49,17 @@ Each prefix is centered and scaled using only its visible strokes. Pixel intensi
 | Fully connected classifier | 6 logits | 390 |
 | **Total per model** | | **136,326** |
 
-Both convolutions use stride 1 and one pixel of padding. Pooling uses stride 2. During training, cross-entropy compares the six logits with the original category. Adam updates the model at a learning rate of 0.001 for 8 epochs, with batches of up to 96 drawings. At inference, the highest logit gives the prediction. The figure applies softmax to display all six scores as percentages. [CNN and training loop](statproject/main.py)
+Both convolutions use stride 1 and one pixel of padding. Pooling uses stride 2. During training, cross-entropy compares the six logits with the original category. Adam updates the model at a learning rate of 0.001 for 8 epochs, with batches of up to 96 drawings. At inference, the highest logit gives the prediction. The figure applies softmax to display all six scores as percentages. [CNN and training loop](code/main.py)
 
-To regenerate both figures from the repository root, run `python statproject/draw_training_figures.py` in the project environment. The first figure replays batch order and stage selection for training ID `6412254817812480`. The second uses the bundled seed-17 weights and test ID `6345539878649856`. [Figure source](statproject/draw_training_figures.py) · [Saved checkpoints](statproject/results/seed_17)
+To regenerate both figures from the repository root, run `python code/draw_training_figures.py` in the project environment. The first figure replays batch order and stage selection for training ID `6412254817812480`. The second uses the bundled seed-17 weights and test ID `6345539878649856`. [Figure source](code/draw_training_figures.py) · [Saved checkpoints](results/seed_17)
 
 </details>
 
-**Did the result depend on the training run?** In a separate set of five paired runs on the same 900 drawings, mixed training got **28 to 47 more right at half the strokes** and **2 to 38 fewer right at completion**. Practicing on unfinished drawings helped early in every run, but it cost some accuracy on finished drawings. Those five runs used the stroke-count cutoff. The table above uses the original seed-17 weights bundled with the demo. [Five-run figure](statproject/results/seed_comparison/accuracy.png) · [Counts by seed](statproject/results/seed_comparison/accuracy.csv)
+**Did the result depend on the training run?** In a separate set of five paired runs on the same 900 drawings, mixed training got **28 to 47 more right at half the strokes** and **2 to 38 fewer right at completion**. Practicing on unfinished drawings helped early in every run, but it cost some accuracy on finished drawings. Those five runs used the stroke-count cutoff. The table above uses the original seed-17 weights bundled with the demo. [Five-run figure](results/seed_comparison/accuracy.png) · [Counts by seed](results/seed_comparison/accuracy.csv)
 
 ## Try it with your own drawing
 
-On a Mac, extract the repository and double-click `Draw_Statproject.command`. The first launch sets up the Python environment. Draw two wheels, lift the pen after each one, and watch the guesses. Try **Undo stroke** to see what each model guessed before the second wheel. The drawing pad runs both models locally. For a replay with a different outcome, open the saved demo and choose **Drawing 04**. Both models start by correctly guessing dog and finish by guessing airplane. [Saved replay to open locally](statproject/results/seed_17/demo.html)
+On a Mac, extract the repository and double-click `Draw_Statproject.command`. The first launch sets up the Python environment. Draw two wheels, lift the pen after each one, and watch the guesses. Try **Undo stroke** to see what each model guessed before the second wheel. The drawing pad runs both models locally. For a replay with a different outcome, open the saved demo and choose **Drawing 04**. Both models start by correctly guessing dog and finish by guessing airplane. [Saved replay to open locally](results/seed_17/demo.html)
 
 ## Why we started with strokes
 
@@ -83,37 +83,38 @@ The most direct test of order is in Table 6. Shuffling tiny line segments keeps 
 
 ## Run the experiments
 
-With Python 3.10 or later, run these commands from the extracted repository. The halfway comparison uses the bundled weights and cached drawings. It writes the per-drawing predictions and bicycle figure to `statproject/results/halfway_seed_17/`.
+With Python 3.10 or later, run these commands from the extracted repository. The halfway comparison uses the bundled weights and cached drawings. It writes the per-drawing predictions and bicycle figure to `results/halfway_seed_17/`. No GPU is needed.
 
 ```sh
-python -m pip install torch numpy pandas matplotlib pillow
-python statproject/compare_halfway.py
+python -m pip install -r requirements.txt
+python code/compare_halfway.py
 ```
 
-To open the drawing pad from the same environment, run `python statproject/live_draw.py`. On macOS, `Open_Statproject.command` also sets up a copy of the training project in `~/Desktop/statproject`.
+To open the drawing pad from the same environment, run `python code/live_draw.py`. On macOS, `Open_Statproject.command` also sets up a copy of the training project in `~/Desktop/statproject`.
 
 <details>
 <summary>Retrain the five pairs and reproduce the stroke-count figure</summary>
 
-Use one Python environment for all five seeds. A fresh working directory keeps the bundled demo weights available.
+Use one Python environment for all five seeds. Writing to a separate results folder keeps the bundled demo weights in `results/seed_17` untouched. Training one pair took about 20 seconds on a CPU in our check.
 
 ```sh
 work=$(mktemp -d)
-cp -R statproject/main.py statproject/quickdraw_cache "$work/"
 for seed in 17 23 29 31 37; do
-    python "$work/main.py" --seed "$seed" || break
+    python code/main.py --seed "$seed" --results "$work/results" || break
 done
-python statproject/compare_seeds.py "$work/results" "$work/comparison"
+python code/compare_seeds.py "$work/results" "$work/comparison"
 ```
 
-The comparison checks that all five runs used the same drawing split and settings, then pairs the predictions by drawing ID. [Run settings](statproject/results/seed_comparison/settings.json) · [Five-run predictions](statproject/results/seed_comparison/paired_predictions.csv)
+CPU training is not bit-for-bit identical across machines and library versions, so retrained counts can differ from the bundled files by up to a few dozen drawings per seed. When we reran all five pairs on Linux with a newer PyTorch, the direction held in every run: mixed training got 25 to 51 more right at half the strokes and 2 to 44 fewer right at completion.
+
+The comparison checks that all five runs used the same drawing split and settings, then pairs the predictions by drawing ID. [Run settings](results/seed_comparison/settings.json) · [Five-run predictions](results/seed_comparison/paired_predictions.csv)
 
 </details>
 
 <details>
 <summary>Does the stroke-count gain survive if we leave out very short drawings?</summary>
 
-A one-stroke drawing is already finished at the first checkpoint. Among the 734 seed-17 test drawings with at least four strokes, the mixed-stage model got 512 right at half the strokes, compared with 480 for the finished-only model. The four-stage figure also follows 150 cats and counts which guesses stayed correct through every later checkpoint. [Four-stage figure](statproject/results/seed_17/early_recognition.png) · [Per-drawing results](statproject/results/seed_17/predictions.csv)
+A one-stroke drawing is already finished at the first checkpoint. Among the 734 seed-17 test drawings with at least four strokes, the mixed-stage model got 512 right at half the strokes, compared with 480 for the finished-only model. The four-stage figure also follows 150 cats and counts which guesses stayed correct through every later checkpoint. [Four-stage figure](results/seed_17/early_recognition.png) · [Per-drawing results](results/seed_17/predictions.csv)
 
 </details>
 

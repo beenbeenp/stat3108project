@@ -9,7 +9,7 @@ import torch
 from matplotlib.patches import Rectangle
 
 from live_draw import load_models
-from main import BATCH, LABELS, MODEL_NAMES, PERCENT, PER_CLASS, ROOT
+from main import BATCH, LABELS, MODEL_NAMES, PERCENT, PER_CLASS, REPO, RESULTS
 from main import four_views, input_tensor, load_drawings, n_visible, plt
 
 
@@ -176,12 +176,12 @@ def network_figure(pixels, models):
 def main():
     mpl.rcParams.update({"svg.fonttype": "none", "svg.hashsalt": "stat3108-training",
                          "image.composite_image": False})
-    manifest = pd.read_csv(ROOT / "results/seed_17/split_manifest.csv", dtype={"id": str})
+    manifest = pd.read_csv(RESULTS / "seed_17/split_manifest.csv", dtype={"id": str})
     records = {r["id"]: r["strokes"] for r in load_drawings("bicycle", PER_CLASS)}
     splits = manifest.set_index("id")["split"]
     if splits[TRAIN_BIKE] != "train" or splits[TEST_BIKE] != "test":
         raise ValueError("The illustrated drawings must belong to their specified splits.")
-    out = ROOT.parent / "docs/images"
+    out = REPO / "docs/images"
     out.mkdir(parents=True, exist_ok=True)
     training = training_figure(records[TRAIN_BIKE], replay_stages(manifest))
     test_pixels = four_views(records[TEST_BIKE])[1]
