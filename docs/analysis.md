@@ -65,7 +65,7 @@ On a Mac, extract the repository and double-click `Draw_Statproject.command`. Th
 
 ## Why we started with strokes
 
-Li et al. evaluated *Sketch-R2CNN* on the first 25%, 50% and 75% of strokes. Their question was whether a classifier benefits from knowing how the pen reached each point. We borrowed their checkpoints and asked what a small image classifier could learn by *practicing on partial drawings*. At test time our models receive a bitmap of the visible marks. [Original evaluation, Table 3](https://hongbofu.people.ust.hk/doc/Sketch_R2CNN_preprint.pdf#page=6)
+Li et al. evaluated *Sketch-R2CNN* on the first 25%, 50% and 75% of strokes. Their question was whether a classifier benefits from knowing how the pen reached each point. We borrowed their evaluation cutoffs and asked what a small image classifier could learn by *practicing on partial drawings*. At test time our models receive a bitmap of the visible marks. [Original evaluation, Table 3](https://hongbofu.people.ust.hk/doc/Sketch_R2CNN_preprint.pdf#page=6)
 
 <details>
 <summary>What the paper found about stroke order</summary>
@@ -96,7 +96,7 @@ We cut every test drawing at the same stroke fractions as Table 3 of the paper. 
 | Ours: trained on finished drawings (A) | 6 | 56.4% | 66.2% | 74.9% | 76.9% |
 | Ours: trained on mixed stages (B) | 6 | 62.2% | 71.6% | 77.0% | 77.0% |
 
-Measured against each model's own complete-sketch accuracy, the paper's ResNet50 keeps 30% of it at the first 25% of strokes, model A keeps 73% and model B keeps 81%. Both ways of helping early recognition are small next to the effect of the cutoff itself. Sketch-R2CNN changes the architecture and adds 0.9 points at 50% of strokes. Mixed training changes the training images and adds 5.4 points for seed 17 on our easier task. Because the tasks differ, these two gains cannot be ranked against each other. Our numbers come from the bundled seed-17 run on 900 test drawings. [Comparison code](../code/compare_paper.py) · [Table as CSV](../results/paper_comparison/comparison.csv)
+Measured against each model's own complete-sketch accuracy, the paper's ResNet50 keeps 30% of it at the first 25% of strokes, model A keeps 73% and model B keeps 81%. Both ways of helping early recognition are small next to the effect of the cutoff itself. Sketch-R2CNN changes the architecture and adds 0.9 points at 50% of strokes. Mixed training changes the training images and adds 5.33 percentage points for the bundled model pair on our easier task. Because the tasks differ, these two gains cannot be ranked against each other. Our numbers come from the bundled seed-17 run on 900 test drawings. [Comparison code](../code/compare_paper.py) · [Table as CSV](../results/paper_comparison/comparison.csv)
 
 ## Run the experiments
 
