@@ -8,7 +8,7 @@ We reproduce the qualitative partial-sketch evaluation trend at a smaller scale 
 
 **Main finding:** Across five paired training runs on the same split, mixed-prefix training improved accuracy at half the strokes by **4.64 percentage points** on average, while reducing complete-sketch accuracy by **2.67 percentage points**.
 
-**Course deliverables:** [Presentation PDF](poster/Early_Sketch_Recognition_Presentation.pdf) · [Two-page report folder](report/) · [Detailed experiment notes](docs/analysis.md).
+**Course deliverables:** [Presentation PDF](poster/Early_Sketch_Recognition_Presentation.pdf) · [Two-page report](report/LiangPark_EarlySketchRecognition_2page_report.pdf) · [Detailed experiment notes](docs/analysis.md).
 
 ![Three versions of one test bicycle. At half the line length both models guess dog. After two of four strokes the mixed-stage model switches to bicycle while the finished-drawing model still says dog. Both get the finished drawing right.](results/halfway_seed_17/bicycle.png)
 
@@ -43,7 +43,7 @@ data/      6 x 1,000 Quick, Draw! drawings and how to download them again
 results/   seed-17 weights and metrics, halfway, five-seed and paper comparisons
 docs/      figures and the full write-up of the experiments (docs/analysis.md)
 poster/    PDF of the slides presented in class
-report/    two-page report submission folder
+report/    PDF of the two-page report
 requirements.txt  Python dependencies
 LICENSE           code license
 .gitignore        local files excluded from version control
@@ -80,7 +80,7 @@ done
 python code/compare_seeds.py "$work/results" "$work/comparison"
 ```
 
-To regenerate the training-policy and CNN activation illustrations, run `python code/draw_training_figures.py`. See [full reproduction instructions](docs/analysis.md#run-the-experiments) for details.
+To regenerate the training-policy and CNN activation illustrations, run `python code/draw_training_figures.py`. See [full reproduction instructions](docs/analysis.md#reproducibility-notes) for details.
 
 ## 7. Results / Insights
 

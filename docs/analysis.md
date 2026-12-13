@@ -1,6 +1,6 @@
 # When does a sketch become recognizable?
 
-*This is the full write-up of the experiments. The [README](../README.md) gives the short overview.*
+*Detailed experiment notes. The [README](../README.md) summarizes the project, the comparison with the paper and how to reproduce it. This page walks through the experiments behind those numbers: the example bicycle, which drawings changed answers, the training replay, the CNN activations and layer table, and extra robustness checks.*
 
 This bicycle took four strokes. At half the total line length, one wheel was still open and both of our models guessed **dog**. By the end of the second stroke, the two wheels were visible. The model that had practiced on unfinished drawings switched to **bicycle**. The one trained only on finished drawings stuck with **dog**. Both got the finished sketch right.
 
@@ -85,43 +85,18 @@ The most direct test of order is in Table 6. Shuffling tiny line segments keeps 
 
 ## How our numbers line up with the paper
 
-We cut every test drawing at the same stroke fractions as Table 3 of the paper. The shape reproduces: every model gets less accurate as strokes are removed, and the first strokes cost the most. The absolute numbers are not comparable. The paper sorts drawings into 345 categories (chance 0.3%) with a ResNet50 trained on 70,000 drawings per category. We sort six categories (chance 16.7%) with a 136,326-parameter CNN trained on 700 drawings per category.
+The comparison with Sketch-R2CNN’s Tables 2–3 is in [README section 7](../README.md#7-results--insights), with the [comparison code](../code/compare_paper.py) and the [table as CSV](../results/paper_comparison/comparison.csv). The tasks differ in class count (6 versus 345), model and training-set size, so we do not rank our gains against the paper’s.
 
-![Accuracy at the first 25%, 50% and 75% of strokes and on complete drawings. The paper's two ResNet50 models rise from about 25% to 83-85%. Our two six-class CNNs start higher, at 56% and 62%, and both finish at 77%.](../results/paper_comparison/comparison.png)
+## Reproducibility notes
 
-| QuickDraw test accuracy | Classes | First 25% | First 50% | First 75% | Complete |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Paper: ResNet50 | 345 | 25.1% | 47.5% | 71.1% | 82.5% |
-| Paper: Sketch-R2CNN (ResNet50) | 345 | 24.8% | 48.4% | 73.1% | 84.8% |
-| Ours: trained on finished drawings (A) | 6 | 56.4% | 66.2% | 74.9% | 76.9% |
-| Ours: trained on mixed stages (B) | 6 | 62.2% | 71.6% | 77.0% | 77.0% |
-
-Measured against each model's own complete-sketch accuracy, the paper's ResNet50 keeps 30% of it at the first 25% of strokes, model A keeps 73% and model B keeps 81%. Both ways of helping early recognition are small next to the effect of the cutoff itself. Sketch-R2CNN changes the architecture and adds 0.9 points at 50% of strokes. Mixed training changes the training images and adds 5.33 percentage points for the bundled model pair on our easier task. Because the tasks differ, these two gains cannot be ranked against each other. Our numbers come from the bundled seed-17 run on 900 test drawings. [Comparison code](../code/compare_paper.py) · [Table as CSV](../results/paper_comparison/comparison.csv)
-
-## Run the experiments
-
-With Python 3.10 or later, run these commands from the extracted repository. The halfway comparison uses the bundled weights and cached drawings. It writes the per-drawing predictions and bicycle figure to `results/halfway_seed_17/`. The paper comparison writes its table and figure to `results/paper_comparison/`. No GPU is needed.
-
-```sh
-python -m pip install -r requirements.txt
-python code/compare_halfway.py
-python code/compare_paper.py
-```
-
-To open the drawing pad from the same environment, run `python code/live_draw.py`. On macOS, `Open_Statproject.command` also sets up a copy of the training project in `~/Desktop/statproject`.
+The install, evaluation and retraining commands are in [README section 6](../README.md#6-reproduction-steps). The notes below explain what to expect when you rerun them.
 
 <details>
-<summary>Retrain the five pairs and reproduce the stroke-count figure</summary>
+<summary>Retraining the five pairs</summary>
 
 Use one Python environment for all five seeds. Writing to a separate results folder keeps the bundled demo weights in `results/seed_17` untouched. Training one pair took about 20 seconds on a CPU in our check.
 
-```sh
-work=$(mktemp -d)
-for seed in 17 23 29 31 37; do
-    python code/main.py --seed "$seed" --results "$work/results" || break
-done
-python code/compare_seeds.py "$work/results" "$work/comparison"
-```
+The five-seed loop is in README section 6.
 
 CPU training is not bit-for-bit identical across machines and library versions, so retrained counts can differ from the bundled files by up to a few dozen drawings per seed. When we reran all five pairs on Linux with a newer PyTorch, the direction held in every run: mixed training got 25 to 51 more right at half the strokes and 2 to 44 fewer right at completion.
 

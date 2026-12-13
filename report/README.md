@@ -4,6 +4,10 @@
 
 Zirou Liang and Been Park — STAT UN3108 Applied Deep Learning and AI, Columbia University, Fall 2026.
 
-The final report PDF belongs in this directory as `Liang_Park_Sketch_Recognition_2page_report.pdf`. Submit the same PDF to Gradescope by December 13, 2026.
+[`LiangPark_EarlySketchRecognition_2page_report.pdf`](LiangPark_EarlySketchRecognition_2page_report.pdf) is the final report, also submitted on December 13, 2026.
 
-The [presentation PDF](../poster/Early_Sketch_Recognition_Presentation.pdf), [README](../README.md), and [detailed analysis](../docs/analysis.md) complement the report.
+Related material:
+
+- [Presentation slides](../poster/Early_Sketch_Recognition_Presentation.pdf): the deck presented in class on December 10, 2026.
+- [README](../README.md): project overview, comparison with the paper and reproduction steps.
+- [Detailed experiment notes](../docs/analysis.md): example drawings, the training replay, CNN activations and extra robustness checks behind the report's numbers.
